@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diana's fraction lab</title>
+<meta name="claude:search" content="A tablet-friendly fractions practice game dressed up as a kid's code editor. Players tap multiple-choice answers about reading, comparing, simplifying, adding and converting fractions with denominators up to 100, while the difficulty adapts to how they are doing. Every correct answer unlocks an emoji for a collectible gallery with common, rare, epic and legendary tiers. Like a maths quiz app crossed with a sticker album.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff3ea;--pan:#fff;--pan2:#ffe5d8;--ink:#2b1622;--dim:#7a5868;--line:#f1cbbb;--rasp:#d4145a;--teal:#0b8a7e;--sun:#ffb21e;--tart:#fff0c4;--code:#2a1622;--cink:#ffe9f1;--cdim:#b48a9d;--t0:#0b8a7e;--t1:#2f6fed;--t2:#8a3ffc;--t3:#c98200;--sh:0 16px 34px -22px rgba(120,20,60,.55)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1b1117;--pan:#2a1b23;--pan2:#3a2530;--ink:#fbeef3;--dim:#c9a7b6;--line:#4d3240;--rasp:#ff4f8b;--teal:#33bfae;--sun:#ffc94a;--tart:#7a5a30;--code:#140b10;--cdim:#a07f8f;--t0:#3fd0bf;--t1:#7aa3ff;--t2:#b98cff;--t3:#ffc94a;--sh:0 16px 34px -18px rgba(0,0,0,.8)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b1117;--pan:#2a1b23;--pan2:#3a2530;--ink:#fbeef3;--dim:#c9a7b6;--line:#4d3240;--rasp:#ff4f8b;--teal:#33bfae;--sun:#ffc94a;--tart:#7a5a30;--code:#140b10;--cdim:#a07f8f;--t0:#3fd0bf;--t1:#7aa3ff;--t2:#b98cff;--t3:#ffc94a;--sh:0 16px 34px -18px rgba(0,0,0,.8)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.emo,.big,.recent,.slot,.set,.grp,.pt,.gdet .ge,.mcard .me{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+
+/* window chrome */
+.bar{background:var(--rasp);color:#fff;display:flex;align-items:center;gap:10px;padding:8px max(16px,2vw);flex-wrap:wrap}
+.pk{flex:none;width:12px;height:12px;border-radius:50%;background:#ff9cbf}.pk+.pk{background:var(--sun)}.pk+.pk+.pk{background:#8ce8dc}
+.fname{font:800 23px/1 'Baloo 2',system-ui,sans-serif;margin:0 10px 0 6px}
+.tabs{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.tab{border:0;background:rgba(255,255,255,.17);color:#fff;border-radius:12px;padding:0 16px;min-height:46px;font:500 15px 'JetBrains Mono',ui-monospace,monospace;display:flex;align-items:center;gap:8px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.pill{background:var(--sun);color:#2b1622;border-radius:99px;padding:0 8px;font:800 13px/22px Nunito,sans-serif}
+.ibtn{border:0;background:rgba(255,255,255,.17);color:#fff;border-radius:12px;min-height:46px;padding:0 14px;font:700 15px Nunito,sans-serif}
+main{overflow:auto;padding:16px max(16px,2vw) 24px;-webkit-overflow-scrolling:touch}
+.view{max-width:1240px;margin:0 auto}
+.status{background:var(--teal);color:#fff;font:500 13px/1.4 'JetBrains Mono',ui-monospace,monospace;display:flex;gap:6px 20px;padding:7px max(16px,2vw);flex-wrap:wrap}
+
+/* play */
+#vPlay{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px;align-items:start}
+.quest{background:var(--pan);border:1px solid var(--line);border-radius:22px;box-shadow:var(--sh);overflow:hidden}
+.code{display:flex;background:var(--code);color:var(--cink);font:500 14px/1.7 'JetBrains Mono',ui-monospace,monospace;padding:10px 0}
+.gut{flex:none;color:var(--cdim);text-align:right;padding:0 12px 0 14px;white-space:pre;user-select:none}
+.code pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:14px;flex:1}
+.kw{color:#ff7aa7}.num{color:#8ce8dc}.str{color:#ffd36b}.com{color:var(--cdim);font-style:italic}
+.qbody{padding:16px clamp(16px,2.4vw,28px) 20px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--dim)}
+.chip{background:var(--pan2);color:var(--ink);border-radius:99px;padding:4px 12px;font-size:14px}
+.vis{display:flex;justify-content:center;align-items:center;margin:10px 0 4px}
+.vis svg{max-width:100%;height:auto;display:block}
+.pie{width:min(220px,52vw,30vh)}.pie .on{fill:var(--rasp)}.pie .off{fill:var(--tart)}.pie path{stroke:var(--pan);stroke-width:3;stroke-linejoin:round}.crust{fill:var(--sun)}.shd{fill:var(--ink);opacity:.12}
+.barsvg{width:min(440px,100%)}.barsvg .wrap{fill:#5a2f1c}.barsvg .on{fill:var(--rasp)}.barsvg .off{fill:#9a5a37}
+.gridsvg{width:min(230px,62vw,30vh)}.gridsvg .on{fill:var(--rasp)}.gridsvg .off{fill:var(--pan2);stroke:var(--line)}
+.set{display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:center;font-size:clamp(32px,5vw,44px);line-height:1.2;max-width:540px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:620px}
+.grp div{border:2px dashed var(--line);border-radius:14px;padding:6px 8px;font-size:20px;line-height:1.15;max-width:112px;text-align:center;word-break:break-all}
+.grp div.on{border:2px solid var(--rasp);background:var(--pan2)}
+.eqn{font:800 clamp(36px,5.4vw,52px)/1 'Baloo 2',system-ui,sans-serif;display:flex;align-items:center;gap:.35em;flex-wrap:wrap;justify-content:center;padding:12px 0}
+#prompt{font:800 clamp(22px,2.6vw,28px)/1.2 'Baloo 2',system-ui,sans-serif;margin:8px 0 14px;text-wrap:balance}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{position:relative;min-height:88px;border:3px solid var(--line);background:var(--pan);border-radius:18px;font:800 34px/1 'Baloo 2',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:12px;transition:transform .12s,background .2s}
+.opt:active{transform:scale(.97)}
+.opt i{position:absolute;left:11px;top:8px;font:700 13px 'JetBrains Mono',monospace;color:var(--dim);font-style:normal}
+.opt.ok{background:var(--teal);border-color:var(--teal);color:#fff}.opt.ok i{color:#fff}
+.opt.no{border-color:var(--rasp);color:var(--rasp);animation:shake .4s}
+.opt.gone{opacity:.22;text-decoration:line-through}
+.opt:disabled{cursor:default}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1}
+.fr>span:first-child{border-bottom:.08em solid currentColor;padding:0 .14em .06em}
+.fr>span:last-child{padding:.07em .14em 0}
+.mx{display:inline-flex;align-items:center;gap:.12em;vertical-align:middle}
+#prompt .fr,.fb .fr,.note .fr{font-size:.8em}
+.acts{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.btn{min-height:52px;border-radius:14px;padding:0 20px;border:2px solid var(--line);background:var(--pan);font-weight:800}
+.btn.pri{background:var(--rasp);border-color:var(--rasp);color:#fff;font:800 21px 'Baloo 2',system-ui,sans-serif;margin-left:auto}
+.btn.warn{border-color:var(--rasp);color:var(--rasp)}
+.btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.fb{flex:1 1 260px;font-weight:700;line-height:1.45}
+.fb .yay{color:var(--teal);font:800 22px 'Baloo 2',sans-serif}.fb .oops{color:var(--rasp);font:800 22px 'Baloo 2',sans-serif}.fb .tip{color:var(--t1)}
+.fb .why{color:var(--dim);font-weight:600}
+.log{background:var(--code);color:var(--cdim);font:500 13px/1.65 'JetBrains Mono',ui-monospace,monospace;padding:10px 16px;min-height:72px}
+.log b{color:#8ce8dc;font-weight:500}.log em{color:#ff7aa7;font-style:normal}
+
+/* side */
+.side{display:grid;gap:16px}
+.stage{position:relative;overflow:hidden;background:var(--rasp);color:#fff;border-radius:22px;padding:24px 16px 20px;text-align:center;box-shadow:var(--sh);isolation:isolate}
+.stage::before{content:"";position:absolute;left:-60%;top:-60%;width:220%;height:220%;background:repeating-conic-gradient(rgba(255,255,255,.12) 0 10deg,transparent 10deg 20deg);z-index:-1;animation:spin 60s linear infinite}
+.big{display:inline-grid;place-items:center;width:clamp(128px,15vw,168px);aspect-ratio:1;border-radius:50%;background:var(--sun);box-shadow:0 0 0 12px rgba(255,255,255,.18),0 0 0 26px rgba(255,255,255,.08)}
+.big span{font-size:clamp(68px,8vw,96px);line-height:1}
+.big.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.ename{font:800 26px/1.1 'Baloo 2',system-ui,sans-serif;margin-top:18px}
+.tier{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:99px;background:#fff;font:800 14px Nunito,sans-serif}
+.tier.t0,h3.t0,.tc.t0 b{color:var(--t0)}.tier.t1,h3.t1,.tc.t1 b{color:var(--t1)}.tier.t2,h3.t2,.tc.t2 b{color:var(--t2)}.tier.t3,h3.t3,.tc.t3 b{color:var(--t3)}
+.meters{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:14px;box-shadow:var(--sh)}
+.rank{display:flex;gap:12px;align-items:center}
+.rk{flex:none;width:58px;height:58px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:800 30px 'Baloo 2',sans-serif}
+.rkt{flex:1}.rkt b{display:block;font:800 21px/1.15 'Baloo 2',sans-serif;margin-bottom:6px}
+.lbl{font-size:14px;font-weight:800;color:var(--dim)}
+.meter{height:12px;border-radius:99px;background:var(--pan2);overflow:hidden}
+.meter span{display:block;height:100%;width:0;background:var(--teal);border-radius:inherit;transition:width .5s}
+.meter.sun span{background:var(--sun)}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.trio div{background:var(--pan2);border-radius:14px;padding:8px 4px}
+.trio b{display:block;font:800 26px/1.1 'Baloo 2',sans-serif}
+.trio span{font-size:13px;font-weight:800;color:var(--dim)}
+.recent{display:flex;gap:4px 8px;flex-wrap:wrap;font-size:30px;min-height:40px}.recent .lbl{font-family:Nunito,sans-serif}
+
+/* gallery */
+.gtop{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;box-shadow:var(--sh)}
+.h{font:800 clamp(30px,4vw,40px)/1.05 'Baloo 2',sans-serif;margin:0 0 6px}
+.big2{margin:0 0 10px;font-weight:700;color:var(--dim)}.big2 b{font:800 30px 'Baloo 2',sans-serif;color:var(--rasp)}
+.tcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.tc{background:var(--pan2);border-radius:14px;padding:8px;text-align:center;font-size:13px;font-weight:800;color:var(--dim)}.tc b{display:block;font:800 22px 'Baloo 2',sans-serif}
+.gdet{background:var(--rasp);color:#fff;border-radius:18px;padding:16px;display:flex;align-items:center;gap:16px}
+.gdet .ge{flex:none;width:110px;aspect-ratio:1;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:64px}
+.gdet b{display:block;font:800 26px/1.1 'Baloo 2',sans-serif}
+.gdet p{margin:6px 0 0;font-weight:700}
+.tierh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:24px 4px 10px}
+.tierh h3{font:800 26px/1 'Baloo 2',sans-serif;margin:0}.tierh span{font-size:14px;font-weight:700;color:var(--dim)}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:10px}
+.slot{aspect-ratio:1;border-radius:16px;border:3px solid var(--line);background:var(--pan);font-size:36px;display:grid;place-items:center;position:relative;padding:0}
+.slot.t1{border-color:var(--t1)}.slot.t2{border-color:var(--t2)}.slot.t3{border-color:var(--t3);background:var(--tart)}
+.slot.lock{background:var(--pan2);color:var(--dim);font:800 24px 'Baloo 2',sans-serif;border-style:dashed;border-color:var(--line)}
+.slot.sel{outline:4px solid var(--rasp);outline-offset:2px}
+.slot small{position:absolute;right:3px;bottom:3px;font:800 12px/18px Nunito,sans-serif;background:var(--sun);color:#2b1622;border-radius:99px;padding:0 6px}
+
+/* progress */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:12px}
+.stat{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--sh)}
+.stat b{display:block;font:800 40px/1.05 'Baloo 2',sans-serif;color:var(--rasp)}.stat span{font-weight:800;color:var(--dim);font-size:15px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:var(--sh)}
+.card h3{font:800 26px/1.1 'Baloo 2',sans-serif;margin:0 0 12px}
+.tb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:7px 0;font-weight:700}
+.tb b{text-align:right;font-size:15px;color:var(--dim)}
+.brow{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}
+.note{color:var(--dim);font-weight:600;font-size:15px}
+
+/* fx + modal */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.pt{position:absolute;font-size:30px;animation:fly 1.2s ease-out forwards}
+#modal{position:fixed;inset:0;background:rgba(30,8,20,.55);display:grid;place-items:center;z-index:30;padding:16px}
+.mcard{background:var(--pan);border-radius:26px;padding:28px 26px 24px;text-align:center;max-width:380px;width:100%;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.mcard .me{width:140px;aspect-ratio:1;margin:0 auto 14px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font-size:80px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.mcard h2{font:800 34px/1.05 'Baloo 2',sans-serif;margin:0 0 6px;color:var(--rasp)}
+.mcard p{margin:0 0 18px;font-weight:700;color:var(--dim)}
+.mcard .btn{width:100%}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes fly{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+@media (max-width:899px){
+ .tabs{order:5;flex-basis:100%}.ibtn{margin-left:auto}
+ #vPlay{grid-template-columns:minmax(0,1fr)}
+ .side{order:-1;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px}
+ .stage{display:flex;align-items:center;gap:14px;text-align:left;padding:14px}
+ .big{width:88px;box-shadow:0 0 0 8px rgba(255,255,255,.18)}.big span{font-size:52px}
+ .ename{margin-top:0;font-size:21px}
+ .meters{padding:12px;gap:10px}.rk{width:46px;height:46px;font-size:24px}.rkt b{font-size:18px}
+ .trio b{font-size:21px}.recentw{display:none}
+ .gtop,.pgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:600px){
+ .side{grid-template-columns:minmax(0,1fr)}
+ .fname{font-size:19px}.tab{padding:0 12px;font-size:13px}
+ .opt{min-height:80px;font-size:29px}
+ .tcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tb{grid-template-columns:minmax(0,1fr) 4.5em}.tb .meter{grid-column:1/-1;grid-row:2}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="bar">
+  <span class="pk"></span><span class="pk"></span><span class="pk"></span>
+  <span class="fname">Diana's fraction lab</span>
+  <nav class="tabs" role="tablist" aria-label="Views">
+   <button class="tab" role="tab" id="t-play" data-v="play">play.frac</button>
+   <button class="tab" role="tab" id="t-gallery" data-v="gallery">gallery.emoji <span class="pill" id="galN">0</span></button>
+   <button class="tab" role="tab" id="t-progress" data-v="progress">progress.log</button>
+  </nav>
+  <button class="ibtn" id="snd" aria-pressed="true">Sound on</button>
+ </header>
+
+ <main id="main">
+  <section class="view" id="vPlay">
+   <div class="quest">
+    <div class="code"><div class="gut" id="gut">1</div><pre id="code"></pre></div>
+    <div class="qbody">
+     <div class="qmeta"><span id="qn">Question 1</span><span class="chip" id="topic">Reading fractions</span></div>
+     <div class="vis" id="vis"></div>
+     <h2 id="prompt">Loading…</h2>
+     <div class="opts" id="opts"></div>
+     <div class="acts">
+      <button class="btn" id="hint">Hint</button>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <button class="btn pri" id="next" hidden>Next question →</button>
+     </div>
+    </div>
+    <div class="log" id="log"></div>
+   </div>
+
+   <aside class="side">
+    <div class="stage" id="stage">
+     <div class="big" id="big"><span id="bigE">🎁</span></div>
+     <div>
+      <div class="ename" id="eName">Your first prize is waiting</div>
+      <span class="tier t0" id="eTier">Answer to unlock</span>
+     </div>
+    </div>
+    <div class="meters">
+     <div class="rank">
+      <div class="rk" id="rk">1</div>
+      <div class="rkt"><div class="lbl">Rank</div><b id="rkName">Slice Starter</b><div class="meter"><span id="rkBar"></span></div></div>
+     </div>
+     <div class="trio">
+      <div><b id="stk">0</b><span>in a row</span></div>
+      <div><b id="dayN">0/20</b><span>today's goal</span></div>
+      <div><b id="dys">0</b><span>days in a row</span></div>
+     </div>
+     <div class="meter sun"><span id="dayBar"></span></div>
+     <div class="recentw"><div class="lbl">Latest finds</div><div class="recent" id="recent"></div></div>
+    </div>
+   </aside>
+  </section>
+
+  <section class="view" id="vGal" hidden>
+   <div class="gtop">
+    <div>
+     <h2 class="h">Emoji gallery</h2>
+     <p class="big2"><b id="gCount">0</b> of <span id="gTotal">0</span> collected</p>
+     <div class="meter sun"><span id="gBar"></span></div>
+     <div class="tcs" id="gTiers"></div>
+    </div>
+    <div class="gdet" id="gDet"></div>
+   </div>
+   <div id="gList"></div>
+  </section>
+
+  <section class="view" id="vProg" hidden>
+   <div class="stats" id="pStats"></div>
+   <div class="pgrid">
+    <div class="card"><h3>Topic power-ups</h3><div id="pTopics"></div></div>
+    <div class="card">
+     <h3>Grown-up corner</h3>
+     <p class="note" id="pDiff"></p>
+     <div class="brow"><button class="btn" id="pEasy">Make it easier</button><button class="btn" id="pHard">Make it harder</button></div>
+     <div class="lbl">Daily goal (correct answers)</div>
+     <div class="brow" id="pGoal"></div>
+     <p class="note">Difficulty tunes itself: correct answers (especially quick ones and streaks) nudge it up, misses bring it down and the missed topic comes back three questions later. Rank never goes down, so a wobble never feels like a demotion. Bonus emojis: rare or better every 5 in a row, epic or better every 10 in a row and on each rank up, legendary for hitting the daily goal.</p>
+     <button class="btn warn" id="pReset">Reset all progress</button>
+    </div>
+   </div>
+  </section>
+ </main>
+
+ <footer class="status" id="status"></footer>
+</div>
+
+<div id="fx" aria-hidden="true"></div>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mT">
+ <div class="mcard"><div class="me" id="mE">🏆</div><h2 id="mT">Rank up!</h2><p id="mS"></p><button class="btn pri" id="mOk">Yay!</button></div>
+</div>
+
+<script>
+{
+const KEY='diana-fractions-v1';
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const rc=d=>{let a=R(1,d-1);while(gcd(a,d)!==1)a=R(1,d-1);return a};
+const fr=(n,d)=>n+'/'+d;
+const mix=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;const w=Math.floor(n/d),r=n%d;return r?(w?w+' '+r+'/'+d:r+'/'+d):String(w)};
+const dec=x=>String(+x.toFixed(3));
+const val=s=>{s=String(s);let m=s.match(/^(\d+) (\d+)\/(\d+)$/);if(m)return +m[1]+m[2]/m[3];m=s.match(/^(\d+)\/(\d+)$/);if(m)return m[1]/m[2];return parseFloat(s)};
+const md=r=>r<2.5?8:r<4?12:r<5.5?24:r<7?50:100;
+const fh=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const F=s=>{s=String(s);let m=s.match(/^(\d+) (\d+)\/(\d+)$/);if(m)return `<span class="mx">${m[1]}${fh(m[2],m[3])}</span>`;m=s.match(/^(\d+)\/(\d+)$/);if(m)return fh(m[1],m[2]);return s};
+const T=t=>t.replace(/(\d+) (\d+)\/(\d+)|(\d+)\/(\d+)/g,(x,w,a,b,c,d)=>w?`<span class="mx">${w}${fh(a,b)}</span>`:fh(c,d));
+const aria=s=>String(s).replace(/(\d+) (\d+)\/(\d+)/,'$1 and $2 over $3').replace(/(\d+)\/(\d+)/,'$1 over $2');
+const today=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nice=s=>{const p=s.split('-');return new Date(+p[0],p[1]-1,+p[2]).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* options: the answer plus three distractors, never another way of writing the same value (unless allowed) */
+function mk(ans,cands,filler,strict=true){
+ const av=val(ans),out=[String(ans)];
+ const ok=s=>{if(s==null)return false;s=String(s);if(out.includes(s)||/\/[01]$/.test(s))return false;const dm=s.match(/\/(\d+)$/);if(dm&&+dm[1]>100)return false;const v=val(s);if(!isFinite(v)||v<=0)return false;if(strict&&Math.abs(v-av)<1e-9)return false;return true};
+ for(const c of cands){if(out.length>=4)break;if(ok(c))out.push(String(c))}
+ let g=0;while(out.length<4&&g++<300){const c=filler();if(ok(c))out.push(String(c))}
+ return shuf(out);
+}
+
+/* emoji collection */
+const TIERS=['Common','Rare','Epic','Legendary'];
+const TIERWAY=['Found all the time','Bonus every 5 in a row','Bonus every 10 in a row and on rank ups','Daily goal treasure'];
+const E=[
+'🍓:Strawberry,🍒:Cherries,🍑:Peach,🍉:Watermelon,🍋:Lemon,🍊:Orange,🍇:Grapes,🍍:Pineapple,🥝:Kiwi,🫐:Blueberries,🍪:Cookie,🧁:Cupcake,🍩:Doughnut,🍦:Ice cream,🍭:Lollipop,🍬:Sweet,🥞:Pancakes,🧇:Waffle,🍕:Pizza,🥨:Pretzel,🐱:Kitten,🐶:Puppy,🐰:Bunny,🐹:Hamster,🐼:Panda,🐨:Koala,🐸:Frog,🐧:Penguin,🐥:Chick,🦔:Hedgehog,🐢:Turtle,🐠:Tropical fish,🐞:Ladybird,🦋:Butterfly,🐝:Bee,🌸:Blossom,🌻:Sunflower,🌷:Tulip,🌈:Rainbow,⭐:Star,🎈:Balloon,🎀:Ribbon,🧸:Teddy bear,🪁:Kite,🎨:Paint palette,📚:Books,✏️:Pencil,🖍️:Crayon',
+'🦊:Fox,🦁:Lion,🐯:Tiger,🦒:Giraffe,🦓:Zebra,🐘:Elephant,🦘:Kangaroo,🦥:Sloth,🦦:Otter,🦩:Flamingo,🦚:Peacock,🦜:Parrot,🐬:Dolphin,🐳:Whale,🐙:Octopus,🦀:Crab,🦭:Seal,🐡:Pufferfish,🎂:Birthday cake,🍰:Shortcake,🥧:Pie,🍫:Chocolate,🍡:Dango,🎠:Carousel horse,🎡:Ferris wheel,🛼:Roller skate,🎸:Guitar,🎹:Piano,🪐:Ringed planet,☄️:Comet',
+'🦄:Unicorn,🐉:Dragon,🧜‍♀️:Mermaid,🧚:Fairy,🧙:Wizard,🧝:Elf,🔮:Crystal ball,👑:Crown,💎:Gem,🏰:Castle,🚀:Rocket,🛸:UFO,🌋:Volcano,🎆:Fireworks,🦖:T-Rex,🦕:Sauropod,🐲:Dragon face,🪄:Magic wand,🏆:Trophy,🎪:Circus tent',
+'🌠:Shooting star,🧞:Genie,🐋:Blue whale,🦢:Swan,🎇:Sparkler,🌞:Smiling sun,💖:Sparkling heart,🥇:Gold medal,🌌:Milky Way,🏵️:Rosette'
+].flatMap((s,t)=>s.split(',').map(x=>{const p=x.split(':');return {e:p[0],n:p[1],t}}));
+const RANKS=['Slice Starter','Tart Taster','Pizza Splitter','Equal-Parts Explorer','Simplify Sorcerer','Mixed-Number Maker','Hundredths Hunter','Denominator Detective','Fraction Phoenix','Fraction Legend'];
+const CHEERS=['Brilliant!','Slice of genius!','Fraction-tastic!','Nailed it!','Sweet as pie!','Spot on!','Superstar!','Yes! Code runs!'];
+const TOP={read:'Reading fractions',eq:'Equivalent fractions',simp:'Simplest form',cmp:'Comparing fractions',add:'Adding & subtracting',of:'Fraction of a quantity',mix:'Mixed & improper',hun:'Hundredths & decimals'};
+const SETS=[['🍓','strawberries','🫐','blueberries'],['🐱','cats','🐶','dogs'],['🌷','tulips','🌻','sunflowers'],['🧁','cupcakes','🍪','cookies'],['🦋','butterflies','🐝','bees']];
+const THINGS=[['stickers','⭐'],['beads','🔴'],['cupcakes','🧁'],['shells','🐚'],['flowers','🌸'],['marbles','🔵']];
+
+/* question generators: lo..hi is the difficulty band each one lives in */
+const G=[
+{id:'pie',t:'read',lo:1,hi:4,f(r){const d=R(2,r<2?6:r<3?8:12),n=R(1,d-1);return{
+ code:['// strawberry tart, fresh from the oven','let tart = bake("strawberry");','let pink = tart.count("pink") / tart.count("all");'],
+ prompt:'What fraction of the tart is pink?',vis:{k:'pie',n,d},ans:fr(n,d),
+ opts:mk(fr(n,d),[fr(n,d-n),fr(d-n,d),fr(n,d+1),fr(n+1,d),fr(n,d-1)],()=>fr(R(1,d),R(2,12))),
+ hint:'Top number: count the pink slices. Bottom number: count ALL the slices.',
+ why:`${n} of the ${d} equal slices are pink, so it is ${n}/${d}.`}}},
+{id:'bar',t:'read',lo:1,hi:5,f(r){const d=R(2,r<2?6:r<3?10:12),n=R(1,d-1);return{
+ code:['// strawberry chocolate bar','let bar = unwrap("choc");','let pink = bar.pinkPieces / bar.allPieces;'],
+ prompt:'What fraction of the chocolate bar is pink?',vis:{k:'bar',n,d},ans:fr(n,d),
+ opts:mk(fr(n,d),[fr(n,d-n),fr(d-n,d),fr(n+1,d),fr(n,d+1),fr(n,d-1)],()=>fr(R(1,d),R(2,12))),
+ hint:'Count the pink pieces, then count every piece in the bar.',
+ why:`The bar has ${d} equal pieces and ${n} of them are pink: ${n}/${d}.`}}},
+{id:'set',t:'read',lo:1.2,hi:5,f(r){const P=pick(SETS),tot=R(4,r<3?8:12),k=R(1,tot-1);let items=Array(k).fill(P[0]).concat(Array(tot-k).fill(P[2]));if(r>=3)items=shuf(items);return{
+ code:[`// a group of ${P[1]} and ${P[3]}`,'let all = group.length;',`let mine = group.filter(is("${P[1]}")).length;`],
+ prompt:`What fraction of the group are ${P[1]}?`,vis:{k:'set',items},ans:fr(k,tot),
+ opts:mk(fr(k,tot),[fr(k,tot-k),fr(tot-k,tot),fr(k,tot+1),fr(tot-k,k)],()=>fr(R(1,tot),R(2,14))),
+ hint:`Bottom number: how many altogether. Top number: how many ${P[1]}.`,
+ why:`${k} out of ${tot} are ${P[1]}, so the fraction is ${k}/${tot}.`}}},
+{id:'eq',t:'eq',lo:2,hi:10,f(r){const M=md(r),b=R(2,Math.min(10,Math.floor(M/2))),a=rc(b),lo=r>=7?3:2,k=R(lo,Math.max(lo,Math.min(r<5?5:12,Math.floor(M/b)))),N=a*k,D=b*k,top=r<4||Math.random()<.5,ans=String(top?N:D);return{
+ code:['// equivalent fractions: same size, new name',`const x = ${a}/${b};`,`x == ${top?'?':N}/${top?D:'?'};`],
+ prompt:'Find the missing number.',vis:{k:'eqn',h:fh(a,b)+'<span>=</span>'+(top?fh('?',D):fh(N,'?'))},ans,
+ opts:mk(ans,top?[a+k,N+1,N-1,D-N,a*(k+1),N+a]:[b+k,D+1,D-1,N+b,b*(k+1),D+b],()=>String(R(2,(top?N:D)+12))),
+ hint:top?`What number times ${b} makes ${D}? Multiply the top by that same number.`:`What number times ${a} makes ${N}? Multiply the bottom by that same number.`,
+ why:`${a} × ${k} = ${N} and ${b} × ${k} = ${D}, so ${a}/${b} = ${N}/${D}.`}}},
+{id:'simp',t:'simp',lo:3,hi:10,f(r){const M=md(r),b=R(2,Math.min(12,Math.floor(M/3))),a=rc(b),lo=r>=7?3:2,k=R(lo,Math.max(lo,Math.min(r<6?6:50,Math.floor(M/b)))),N=a*k,D=b*k;
+ let part=null;for(let f=2;f<k;f++)if(k%f===0){part=fr(N/f,D/f);break}
+ return{code:['// shrink the numbers, keep the size',`let big = ${N}/${D};`,'simplest(big);  // = ?'],
+ prompt:'Write this fraction in its simplest form.',vis:{k:'eqn',h:fh(N,D)+'<span>=</span>'+fh('?','?')},ans:fr(a,b),
+ opts:mk(fr(a,b),[part,fr(a,D),fr(a+1,b),fr(a,b+1),fr(b-a,b),fr(N,b)],()=>fr(R(1,b+4),R(2,b+8)),false),
+ hint:`Find a number that divides both ${N} and ${D}. Keep going until no number (except 1) divides both.`,
+ why:`${k} divides both: ${N} ÷ ${k} = ${a} and ${D} ÷ ${k} = ${b}. So ${N}/${D} = ${a}/${b}.`}}},
+{id:'cs',t:'cmp',lo:1.5,hi:4,f(r){const d=R(5,r<3?8:12),ns=shuf([...Array(d-1).keys()].map(i=>i+1)).slice(0,4),big=Math.random()<.6,w=big?Math.max(...ns):Math.min(...ns);return{
+ code:['// same-size slices, different amounts',`let plates = [${ns.map(n=>n+'/'+d).join(', ')}];`,`plates.${big?'max':'min'}();`],
+ prompt:`Which fraction is the ${big?'biggest':'smallest'}?`,vis:null,ans:fr(w,d),opts:ns.map(n=>fr(n,d)),
+ hint:'The bottom numbers match, so every slice is the same size. Just compare the top numbers.',
+ why:`All of them are cut into ${d} equal parts, so the one with the ${big?'most':'fewest'} parts wins: ${w}/${d}.`}}},
+{id:'cn',t:'cmp',lo:3,hi:6,f(r){const a=R(1,r<4?2:5),ds=shuf([...Array(12-a).keys()].map(i=>i+a+1)).slice(0,4),big=Math.random()<.5,w=big?Math.min(...ds):Math.max(...ds);return{
+ code:['// same number of slices, different slice sizes',`let plates = [${ds.map(d=>a+'/'+d).join(', ')}];`,`plates.${big?'max':'min'}();`],
+ prompt:`Which fraction is the ${big?'biggest':'smallest'}?`,vis:null,ans:fr(a,w),opts:ds.map(d=>fr(a,d)),
+ hint:'The top numbers match! A bigger bottom number means the whole is cut into more, smaller pieces.',
+ why:`Each one has ${a} piece${a>1?'s':''}. Cutting into ${w} parts gives the ${big?'biggest':'smallest'} pieces, so ${a}/${w} is the ${big?'biggest':'smallest'}.`}}},
+{id:'cd',t:'cmp',lo:6,hi:10,f(r){const L=pick(r<8?[6,8,10,12]:[12,20,24,30,100]),dv=[];for(let x=2;x<=L;x++)if(L%x===0)dv.push(x);
+ const fs=[],seen=new Set();let g=0;while(fs.length<4&&g++<500){const d=pick(dv),n=R(1,d-1);if(gcd(n,d)!==1)continue;const key=n*L/d;if(seen.has(key))continue;seen.add(key);fs.push([n,d])}
+ const big=Math.random()<.5,s=fs.slice().sort((x,y)=>x[0]/x[1]-y[0]/y[1]),w=big?s[s.length-1]:s[0];return{
+ code:['// different slice sizes: make them match first',`let plates = [${fs.map(f=>f.join('/')).join(', ')}];`,`plates.${big?'max':'min'}();`],
+ prompt:`Which fraction is the ${big?'biggest':'smallest'}?`,vis:null,ans:fr(w[0],w[1]),opts:shuf(fs.map(f=>fr(f[0],f[1]))),
+ hint:`Turn them all into fractions with ${L} on the bottom, then compare the top numbers.`,
+ why:fs.map(f=>`${f[0]}/${f[1]} = ${f[0]*L/f[1]}/${L}`).join(', ')+`. So ${w[0]}/${w[1]} is the ${big?'biggest':'smallest'}.`}}},
+{id:'as',t:'add',lo:3,hi:8,f(r){const d=R(3,r<4?8:r<7?12:20),hard=r>=6&&Math.random()<.5,sub=Math.random()<.45;let a,b,res;
+ if(sub){a=R(2,d-1);b=R(1,a-1);res=a-b}else if(hard){a=R(1,d-1);b=R(d-a,d-1);res=a+b}else{a=R(1,d-2);b=R(1,d-1-a);res=a+b}
+ const ans=mix(res,d),op=sub?'−':'+';return{
+ code:[`// sharing a pizza cut into ${d} slices`,`let x = ${a}/${d} ${sub?'-':'+'} ${b}/${d};`,'simplest(x);  // = ?'],
+ prompt:`${sub?'Subtract':'Add'}. Give the answer in its simplest form.`,vis:{k:'eqn',h:fh(a,d)+`<span>${op}</span>`+fh(b,d)+'<span>=</span><span>?</span>'},ans,
+ opts:mk(ans,sub?[mix(a+b,d),fr(res,d+d),mix(res+1,d),mix(Math.max(1,res-1),d)]:[fr(res,d+d),mix(res+1,d),mix(Math.max(1,res-1),d),mix(res,d+1)],()=>mix(R(1,2*d-1),d)),
+ hint:`The bottom numbers match, so ${sub?'subtract':'add'} the top numbers and keep the bottom. Then simplify.`,
+ why:`${a}/${d} ${op} ${b}/${d} = ${res}/${d}`+(fr(res,d)!==ans?` = ${ans}`:'')+'.'}}},
+{id:'ar',t:'add',lo:6,hi:10,f(r){let b,k;if(r>=8&&Math.random()<.45){b=10;k=10}else{b=pick([2,3,4,5,6]);k=b<=3?pick([2,3,4]):b===4?pick([2,3]):2}
+ const D=b*k,sub=Math.random()<.4,a=rc(b);let c,gg=0;do{c=sub?R(1,a*k-1):R(1,r<7?D-a*k:D-1)}while(gcd(c,D)!==1&&gg++<40);const num=sub?a*k-c:a*k+c,ans=mix(num,D),op=sub?'−':'+';
+ const story=sub?pick([`There was ${a}/${b} of a cake left. Diana ate ${c}/${D} of the cake. How much cake is left now?`,`A jug was ${a}/${b} full of juice. Diana poured out ${c}/${D} of a jug. How much juice is left?`])
+  :num<=D?pick([`Diana ate ${a}/${b} of a pizza and her friend ate ${c}/${D} of it. How much did they eat altogether?`,`Diana painted ${a}/${b} of a fence on Monday and ${c}/${D} of it on Tuesday. How much has she painted?`])
+  :pick([`Diana has ${a}/${b} m of pink ribbon and ${c}/${D} m of blue ribbon. How many metres is that altogether?`,`Diana walked ${a}/${b} km to the park and ${c}/${D} km to the shop. How far did she walk?`]);
+ return{code:['// different bottoms? make them match first',`let x = ${a}/${b} ${sub?'-':'+'} ${c}/${D};`,'simplest(x);  // = ?'],
+ prompt:story+' Simplest form, please!',vis:{k:'eqn',h:fh(a,b)+`<span>${op}</span>`+fh(c,D)+'<span>=</span><span>?</span>'},ans,
+ opts:mk(ans,sub?[fr(Math.abs(a-c)||1,D-b),mix(Math.abs(a-c)||1,D),mix(num+1,D),mix(a*k+c,D)]:[fr(a+c,b+D),mix(a+c,D),mix(num+1,D),mix(Math.max(1,num-1),D)],()=>mix(R(1,2*D-1),D)),
+ hint:`Make the bottom numbers match first: ${a}/${b} = ${a*k}/${D}.`,
+ why:`${a}/${b} = ${a*k}/${D}. Then ${a*k}/${D} ${op} ${c}/${D} = ${num}/${D}`+(fr(num,D)!==ans?` = ${ans}`:'')+'.'}}},
+{id:'of',t:'of',lo:4,hi:9,f(r){const d=R(2,r<6?6:12),n=R(1,d-1),m=R(2,r<6?6:r<8?10:15),tot=d*m,keep=r>=6&&Math.random()<.4,X=pick(THINGS),ans=String(keep?tot-n*m:n*m);return{
+ code:[`// ${X[0]} sharing time`,`let total = ${tot};`,`let given = total / ${d} * ${n};`].concat(keep?['let kept = total - given;']:[]),
+ prompt:`Diana has ${tot} ${X[0]}. She gives ${n}/${d} of them to her friend. How many ${X[0]} does she ${keep?'keep':'give away'}?`,
+ vis:tot<=36&&r<7?{k:'grp',d,m,n,e:X[1]}:{k:'eqn',h:fh(n,d)+'<span>of</span><span>'+tot+'</span><span>=</span><span>?</span>'},ans,
+ opts:mk(ans,keep?[n*m,tot-m,m,tot-n]:[m,n*m+m,tot-n*m,n+m,d*n],()=>String(R(1,tot))),
+ hint:`Split ${tot} into ${d} equal groups first. How many are in each group?`,
+ why:`${tot} ÷ ${d} = ${m} in each group. ${n} group${n>1?'s':''}: ${n} × ${m} = ${n*m}.`+(keep?` She keeps ${tot} − ${n*m} = ${tot-n*m}.`:'')}}},
+{id:'im',t:'mix',lo:5,hi:9,f(r){const d=R(2,r<7?9:12),w=R(1,r<7?4:9),rr=R(1,d-1),n=w*d+rr,ans=mix(n,d),raw=`${w} ${rr}/${d}`;return{
+ code:['// too many slices for one plate!',`let slices = ${n}/${d};`,'toMixed(slices);  // wholes + leftover'],
+ prompt:'Change this improper fraction into a mixed number.',vis:{k:'eqn',h:fh(n,d)+'<span>=</span><span>?</span>'},ans,
+ opts:mk(ans,[`${w+1} ${rr}/${d}`,`${w} ${d-rr}/${d}`,w<d?`${rr} ${w}/${d}`:null,`${Math.max(1,w-1)} ${rr}/${d}`,`${w} ${rr}/${n}`],()=>`${R(1,w+2)} ${R(1,d-1)}/${d}`),
+ hint:`How many whole groups of ${d} fit into ${n}? That is the whole number. The leftover goes on top.`,
+ why:`${n} ÷ ${d} = ${w} remainder ${rr}, so ${n}/${d} = ${raw}`+(raw!==ans?` = ${ans}`:'')+'.'}}},
+{id:'mi',t:'mix',lo:5,hi:9,f(r){const d=R(2,r<7?9:12),w=R(1,r<7?4:8),rr=rc(d),n=w*d+rr,ans=fr(n,d);return{
+ code:['// pack the wholes into slices',`let x = ${w} + ${rr}/${d};`,'toImproper(x);  // = ?'],
+ prompt:'Change this mixed number into an improper fraction.',vis:{k:'eqn',h:F(`${w} ${rr}/${d}`)+'<span>=</span><span>?</span>'},ans,
+ opts:mk(ans,[fr(w+rr,d),fr(w*rr+d,d),fr(n+d,d),fr(w*d-rr,d),fr(n,w*d)],()=>fr(R(d+1,n+d),d)),
+ hint:`Each whole is ${d}/${d}. Work out ${w} × ${d}, then add the ${rr} on top.`,
+ why:`${w} × ${d} = ${w*d}, and ${w*d} + ${rr} = ${n}. So ${w} ${rr}/${d} = ${n}/${d}.`}}},
+{id:'hu',t:'hun',lo:6,hi:10,f(r){const v=pick(r<7.5?[1,2,2]:[1,2,3,3]);
+ if(v===1){const d=pick([2,4,5,10,20,25,50]),n=rc(d),x=n*100/d,ans=String(x);return{
+  code:['// everything out of 100',`const x = ${n}/${d};`,'x == ?/100;'],prompt:'Find the missing number.',vis:{k:'eqn',h:fh(n,d)+'<span>=</span>'+fh('?',100)},ans,
+  opts:mk(ans,[x+10,x-1,100/d,n*10,n+100-d,x+n],()=>String(R(1,99))),hint:`What number times ${d} makes 100? Multiply the top by that same number.`,
+  why:`${d} × ${100/d} = 100, so ${n} × ${100/d} = ${x}. That makes ${n}/${d} = ${x}/100.`}}
+ if(v===2){const k=R(3,97),dq=r>=7.5&&Math.random()<.5,ans=dq?dec(k/100):fr(k,100),rows=Math.floor(k/10);return{
+  code:['// a 100-square grid','let grid = squares(100);',`grid.shaded / 100;${dq?'  // as a decimal':''}`],
+  prompt:dq?'What part of the grid is shaded? Write it as a decimal.':'What fraction of the grid is shaded?',vis:{k:'grid',n:k},ans,
+  opts:mk(ans,dq?[dec((100-k)/100),dec(k/10),dec(k/1000),String(k)]:[fr(100-k,100),fr(k,10),fr(k+10,100),fr(k-1,100),fr(k,1000)],()=>dq?dec(R(1,99)/100):fr(R(1,99),100)),
+  hint:'Each full row is 10 squares. Count the full rows in tens, then add the extra squares.',
+  why:`${rows} full row${rows===1?'':'s'} (${rows*10}) plus ${k%10} more makes ${k} shaded out of 100, so it is ${k}/100`+(dq?`, which is ${ans}`:'')+'.'}}
+ const k=R(1,99),ans=dec(k/100);return{
+  code:['// hundredths live two places after the point',`let x = ${k}/100;`,'toDecimal(x);  // = ?'],prompt:`Write ${k}/100 as a decimal.`,vis:{k:'eqn',h:fh(k,100)+'<span>=</span><span>?</span>'},ans,
+  opts:mk(ans,['0.'+k,dec(k/10),dec(k/1000),String(k),dec(k/100+.1)],()=>dec(R(1,99)/100)),
+  hint:'Hundredths go TWO places after the decimal point, like 1/100 = 0.01',
+  why:`${k}/100 is ${k} hundredth${k===1?'':'s'}, which is ${ans}.`}}}
+];
+
+/* pictures */
+function pie(n,d){const Q=92;let s='';for(let i=0;i<d;i++){const a0=i/d*2*Math.PI-Math.PI/2,a1=(i+1)/d*2*Math.PI-Math.PI/2;
+ s+=`<path class="${i<n?'on':'off'}" d="M0 0L${(Q*Math.cos(a0)).toFixed(1)} ${(Q*Math.sin(a0)).toFixed(1)}A${Q} ${Q} 0 ${a1-a0>Math.PI?1:0} 1 ${(Q*Math.cos(a1)).toFixed(1)} ${(Q*Math.sin(a1)).toFixed(1)}Z"/>`}
+ return `<svg class="pie" viewBox="-112 -112 224 236" role="img" aria-label="A tart cut into ${d} equal slices, ${n} of them pink"><ellipse cx="0" cy="112" rx="86" ry="8" class="shd"/><circle r="104" class="crust"/>${s}</svg>`}
+function bar(n,d){const rows=d>6&&d%2===0?2:1,cols=d/rows,g=6,W=400,cw=(W-(cols-1)*g)/cols,ch=rows>1?64:92,H=rows*ch+(rows-1)*g;let s='';
+ for(let i=0;i<d;i++){const x=(i%cols)*(cw+g),y=Math.floor(i/cols)*(ch+g);s+=`<rect class="${i<n?'on':'off'}" x="${x.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${ch}" rx="9"/>`}
+ return `<svg class="barsvg" viewBox="-12 -12 ${W+24} ${H+24}" role="img" aria-label="A chocolate bar with ${d} equal pieces, ${n} of them pink"><rect class="wrap" x="-12" y="-12" width="${W+24}" height="${H+24}" rx="18"/>${s}</svg>`}
+function grid(k){let s='';for(let i=0;i<100;i++)s+=`<rect class="${i<k?'on':'off'}" x="${(i%10)*22}" y="${Math.floor(i/10)*22}" width="20" height="20" rx="3"/>`;
+ return `<svg class="gridsvg" viewBox="-3 -3 222 222" role="img" aria-label="A grid of 100 squares with ${k} shaded">${s}</svg>`}
+function vis(v){if(!v)return '';
+ if(v.k==='pie')return pie(v.n,v.d);
+ if(v.k==='bar')return bar(v.n,v.d);
+ if(v.k==='grid')return grid(v.n);
+ if(v.k==='set')return `<div class="set" role="img" aria-label="A group of pictures">${v.items.map(e=>`<span>${e}</span>`).join('')}</div>`;
+ if(v.k==='grp')return `<div class="grp">${[...Array(v.d)].map((_,i)=>`<div class="${i<v.n?'on':''}">${v.e.repeat(v.m)}</div>`).join('')}</div>`;
+ return `<div class="eqn">${v.h}</div>`}
+const hl=line=>line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+ .replace(/(\/\/.*$)|("[^"]*")|\b(let|const|if|return|new)\b|(\b\d+(?:\.\d+)?\b)/g,(m,c,st,k,n)=>c?`<span class="com">${c}</span>`:st?`<span class="str">${st}</span>`:k?`<span class="kw">${k}</span>`:`<span class="num">${n}</span>`);
+
+/* state */
+const fresh=()=>({r:1.5,rank:1,q:0,ok:0,streak:0,best:0,wrongRun:0,col:{},recent:[],last:[],day:'',dayN:0,days:0,lastDay:'',goal:20,goalHit:'',topics:{},review:[],sound:true,log:[],cur:null,lastG:'',prize:'',sel:''});
+let S=fresh();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function log(m){S.log=[m].concat(S.log).slice(0,3)}
+
+function choose(){
+ const due=S.review.findIndex(x=>x.at<=S.q);
+ if(due>=0){const g=G.find(x=>x.id===S.review[due].id);S.review.splice(due,1);if(g)return {g,er:S.r,rev:true}}
+ const er=S.wrongRun>=2?Math.max(1,S.r-1.5):S.r;
+ let c=G.filter(x=>x.lo<=er+.4&&x.hi>=er-1&&x.id!==S.lastG);
+ if(!c.length)c=G.filter(x=>x.lo<=er+.4);
+ const w=c.map(x=>{const t=S.topics[x.t]||{a:0,c:0},acc=t.a?t.c/t.a:.6;return 1+(1-acc)*1.5+(x.lo>=er-1.5?1:0)});
+ let z=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<c.length-1&&(z-=w[i])>0)i++;
+ return {g:c[i],er,warm:er<S.r};
+}
+function newQ(){
+ const ch=choose();let q,n=0;do{q=ch.g.f(ch.er)}while(new Set(q.opts).size<4&&n++<6);
+ S.lastG=ch.g.id;
+ S.cur=Object.assign(q,{g:ch.g.id,t:ch.g.t,t0:Date.now(),done:false,pick:'',gone:'',hinted:false,fb:'',tag:ch.rev?'Second chance':ch.warm?'Warm-up':''});
+ renderAll();save();
+}
+function roll(){const x=Math.random(),L=.012+S.rank*.002;return x<L?3:x<L+.07?2:x<L+.3?1:0}
+function grant(t){
+ let ch=null;const order=Math.random()<.6?[t]:[t,t+1,t+2,t+3,t-1,t-2,t-3];for(const x of order){if(x<0||x>3)continue;const un=E.filter(e=>e.t===x&&!S.col[e.e]);if(un.length){ch=pick(un);break}}
+ if(!ch)ch=pick(E.filter(e=>e.t===t));
+ const p=S.col[ch.e];S.col[ch.e]={n:(p?p.n:0)+1,d:p?p.d:today()};
+ S.recent=[ch.e].concat(S.recent.filter(x=>x!==ch.e)).slice(0,10);S.prize=ch.e;
+ return Object.assign({fresh:!p},ch);
+}
+
+function answer(i){
+ const c=S.cur;if(!c||c.done)return;
+ const o=c.opts[i],ok=o===c.ans,fast=Date.now()-c.t0<15000;
+ c.done=true;c.pick=o;S.q++;
+ const tp=S.topics[c.t]||(S.topics[c.t]={a:0,c:0});tp.a++;
+ if(ok){S.ok++;tp.c++;S.streak++;S.best=Math.max(S.best,S.streak);S.wrongRun=0;S.r+=c.hinted?.06:.13+(fast?.04:0)+(S.streak>=3?.04:0)}
+ else{S.streak=0;S.wrongRun++;S.r-=.4;S.review=S.review.filter(x=>x.id!==c.g).concat({id:c.g,at:S.q+3}).slice(-5)}
+ S.last.push(ok?1:0);if(S.last.length>10)S.last.shift();
+ if(S.last.length>=6){const a=S.last.reduce((x,y)=>x+y,0)/S.last.length;if(a>=.9)S.r+=.05;else if(a<.6)S.r-=.1}
+ S.r=Math.max(1,Math.min(10.99,S.r));
+ const lv=Math.min(10,Math.floor(S.r)),up=lv>S.rank;if(up)S.rank=lv;
+ if(ok){
+  const td=today();if(S.day!==td){S.day=td;S.dayN=0}
+  if(S.lastDay!==td){S.days=S.lastDay===today(-1)?S.days+1:1;S.lastDay=td}
+  S.dayN++;
+  const bonus=S.streak%10===0?2:S.streak%5===0?1:0;
+  const e=grant(Math.max(bonus,roll()));
+  c.fb=`<span class="yay">${pick(CHEERS)}</span> ${bonus?`${S.streak} in a row, bonus prize! `:''}You unlocked <span class="emo">${e.e}</span> ${e.n}${e.fresh?'':' again'}.<br><span class="why">${T(c.why)}</span>`;
+  log(`<b>✓ pass</b> ${TOP[c.t].toLowerCase()} · unlocked ${e.e} ${e.n} <em>(${TIERS[e.t].toLowerCase()})</em>`);
+  showPrize(e);beep(bonus?[[523,0,.12],[659,.1,.12],[784,.2,.12],[1047,.3,.25]]:[[659,0,.12],[988,.1,.22]]);
+  if(up){const b=grant(Math.max(2,roll()));modal(b.e,`Rank up! Level ${lv}`,`You are now a ${RANKS[lv-1]}. Questions get a little trickier, and here is a ${TIERS[b.t].toLowerCase()} ${b.n} for the gallery.`);log(`<b>▲ rank up</b> level ${lv} · ${RANKS[lv-1]}`)}
+  if(S.dayN===S.goal&&S.goalHit!==td){S.goalHit=td;const b=grant(3);modal(b.e,'Daily goal done!',`${S.goal} correct today. Treasure unlocked: the ${TIERS[b.t].toLowerCase()} ${b.n}.`);log(`<b>★ daily goal</b> treasure ${b.e} ${b.n}`)}
+ }else{
+  c.fb=`<span class="oops">Not quite.</span> ${T(c.why)}<br><span class="why">This kind of question will come back soon for a second try.</span>`;
+  log(`<em>✗ fail</em> ${TOP[c.t].toLowerCase()} · answer was ${c.ans} · queued for a retry`);
+  beep([[330,0,.15],[262,.13,.25]]);
+ }
+ save();renderAll();
+ setTimeout(()=>{const n=$('next');if(n.getBoundingClientRect().bottom>innerHeight-40)n.scrollIntoView({block:'end',behavior:RM?'auto':'smooth'})},60);
+}
+
+/* rendering */
+function renderQ(){
+ const c=S.cur;if(!c)return;
+ $('gut').textContent=c.code.map((_,i)=>i+1).join('\n');
+ $('code').innerHTML=c.code.map(hl).join('\n');
+ $('qn').textContent='Question '+(c.done?S.q:S.q+1)+(c.tag?' · '+c.tag:'');
+ $('topic').textContent=TOP[c.t];
+ $('vis').innerHTML=vis(c.vis);$('vis').hidden=!c.vis;
+ $('prompt').innerHTML=T(c.prompt);
+ $('opts').innerHTML=c.opts.map((o,i)=>{let k='opt';if(c.done){if(o===c.ans)k+=' ok';else if(o===c.pick)k+=' no'}if(c.gone===o)k+=' gone';
+  return `<button class="${k}" data-i="${i}"${c.done||c.gone===o?' disabled':''} aria-label="${'ABCD'[i]}: ${aria(o)}"><i>${'ABCD'[i]}</i>${F(o)}</button>`}).join('');
+ $('hint').hidden=c.done;$('hint').disabled=c.hinted;
+ $('next').hidden=!c.done;
+ $('fb').innerHTML=c.fb;
+ $('log').innerHTML=(S.log.length?S.log:['fraction-lab ready · tap an answer to run it']).map(l=>`<div>› ${l}</div>`).join('');
+}
+function renderSide(){
+ const p=S.prize&&E.find(e=>e.e===S.prize);
+ $('bigE').textContent=p?p.e:'🎁';
+ $('eName').textContent=p?p.n:'Your first prize is waiting';
+ $('eTier').textContent=p?TIERS[p.t]+(S.col[p.e].n>1?' · ×'+S.col[p.e].n:' · New!'):'Answer to unlock';
+ $('eTier').className='tier t'+(p?p.t:0);
+ $('rk').textContent=S.rank;$('rkName').textContent=RANKS[S.rank-1];
+ $('rkBar').style.width=(S.rank>=10?100:Math.max(.04,Math.min(1,S.r-S.rank))*100)+'%';
+ const dn=S.day===today()?S.dayN:0;
+ $('stk').textContent=S.streak;$('dayN').textContent=dn>=S.goal?dn+' ✓':dn+'/'+S.goal;$('dayBar').style.width=Math.min(1,dn/S.goal)*100+'%';
+ $('dys').textContent=S.lastDay===today()||S.lastDay===today(-1)?S.days:0;
+ $('recent').innerHTML=S.recent.length?S.recent.map(e=>`<span>${e}</span>`).join(''):'<span class="lbl">Nothing yet</span>';
+ const got=E.filter(e=>S.col[e.e]).length;$('galN').textContent=got;
+ $('status').innerHTML=[`● rank ${S.rank} ${RANKS[S.rank-1]}`,`streak ${S.streak} (best ${S.best})`,`today ${dn}/${S.goal}`,`collected ${got}/${E.length}`,`denominators up to ${md(S.r)}`].map(x=>`<span>${x}</span>`).join('');
+}
+function renderGal(){
+ const got=E.filter(e=>S.col[e.e]).length;
+ $('gCount').textContent=got;$('gTotal').textContent=E.length;$('gBar').style.width=got/E.length*100+'%';
+ $('gTiers').innerHTML=TIERS.map((n,t)=>{const all=E.filter(e=>e.t===t);return `<div class="tc t${t}"><b>${all.filter(e=>S.col[e.e]).length}/${all.length}</b>${n}</div>`}).join('');
+ const s=S.sel&&S.col[S.sel]&&E.find(e=>e.e===S.sel);
+ $('gDet').innerHTML=s?`<div class="ge">${s.e}</div><div><b>${s.n}</b><span class="tier t${s.t}">${TIERS[s.t]}</span><p>Found ${S.col[s.e].n} time${S.col[s.e].n>1?'s':''} · first on ${nice(S.col[s.e].d)}</p></div>`
+  :`<div class="ge">${got?'👆':'🔒'}</div><div><b>${got?'Tap an emoji':'Empty for now'}</b><p>${got?'to see its card and how many times you found it.':'Every correct answer unlocks one. Go to play.frac to start!'}</p></div>`;
+ $('gList').innerHTML=TIERS.map((n,t)=>`<div class="tierh"><h3 class="t${t}">${n}</h3><span>${TIERWAY[t]}</span></div><div class="ggrid">${E.filter(e=>e.t===t).map(e=>{const c=S.col[e.e];
+  return c?`<button class="slot t${t}${S.sel===e.e?' sel':''}" data-e="${e.e}" aria-label="${e.n}">${e.e}${c.n>1?`<small>×${c.n}</small>`:''}</button>`:`<div class="slot lock" aria-label="Locked">?</div>`}).join('')}</div>`).join('');
+}
+function renderProg(){
+ const days=S.lastDay===today()||S.lastDay===today(-1)?S.days:0;
+ $('pStats').innerHTML=[[S.q,'questions answered'],[S.q?Math.round(S.ok/S.q*100)+'%':'–','correct overall'],[S.best,'best streak'],[days,'days in a row'],[S.rank,RANKS[S.rank-1]]].map(x=>`<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ $('pTopics').innerHTML=Object.keys(TOP).map(k=>{const t=S.topics[k]||{a:0,c:0};return `<div class="tb"><span>${TOP[k]}</span><div class="meter"><span style="width:${t.a?t.c/t.a*100:0}%"></span></div><b>${t.a?t.c+'/'+t.a:'not yet'}</b></div>`}).join('');
+ $('pDiff').textContent=`Current difficulty ${S.r.toFixed(1)} out of 10, with denominators up to ${md(S.r)}.`;
+ $('pGoal').innerHTML=[10,20,30].map(g=>`<button class="btn${S.goal===g?' on':''}" data-g="${g}">${g}</button>`).join('');
+}
+function renderAll(){renderQ();renderSide();if(!$('vGal').hidden)renderGal();if(!$('vProg').hidden)renderProg()}
+
+function showPrize(e){
+ renderSide();const b=$('big');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+ if(RM)return;const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ for(let i=0;i<16;i++){const s=document.createElement('span'),a=Math.random()*Math.PI*2,d=90+Math.random()*130;s.className='pt';s.textContent=i%3?'✨':e.e;
+  s.style.left=cx-15+'px';s.style.top=cy-15+'px';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');s.style.setProperty('--rt',(Math.random()*120-60)+'deg');
+  $('fx').appendChild(s);setTimeout(()=>s.remove(),1300)}
+}
+const MQ=[];
+function modal(e,t,s){MQ.push([e,t,s]);if(MQ.length===1)showM()}
+function showM(){const m=MQ[0];if(!m){$('modal').hidden=true;return}$('mE').textContent=m[0];$('mT').textContent=m[1];$('mS').textContent=m[2];$('modal').hidden=false;setTimeout(()=>$('mOk').focus(),50)}
+let ac=null;
+function beep(notes){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;
+ notes.forEach(n=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n[0];g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.16,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+n[2]);o.connect(g);g.connect(ac.destination);o.start(t+n[1]);o.stop(t+n[1]+n[2]+.05)})}catch(e){}}
+
+const VIEWS={play:'vPlay',gallery:'vGal',progress:'vProg'};
+function route(){const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'play';
+ for(const k in VIEWS){$(VIEWS[k]).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',String(k===v))}
+ if(v==='gallery')renderGal();if(v==='progress')renderProg();$('main').scrollTop=0}
+
+/* events */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{location.hash=b.dataset.v;route()}));
+addEventListener('hashchange',route);
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b&&!b.disabled)answer(+b.dataset.i)});
+$('hint').addEventListener('click',()=>{const c=S.cur;if(!c||c.done||c.hinted)return;c.hinted=true;c.gone=pick(c.opts.filter(o=>o!==c.ans));c.fb=`<span class="tip">Hint:</span> ${T(c.hint)} One wrong answer has been crossed out.`;renderQ();save()});
+$('next').addEventListener('click',()=>{newQ();$('main').scrollTop=0});
+$('mOk').addEventListener('click',()=>{MQ.shift();showM()});
+$('snd').addEventListener('click',()=>{S.sound=!S.sound;$('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',String(S.sound));save();beep([[784,0,.1]])});
+$('gList').addEventListener('click',e=>{const b=e.target.closest('.slot[data-e]');if(b){S.sel=b.dataset.e;renderGal();save()}});
+$('pEasy').addEventListener('click',()=>{S.r=Math.max(1,S.r-1);S.cur=null;newQ();renderProg()});
+$('pHard').addEventListener('click',()=>{S.r=Math.min(10.99,S.r+1);S.rank=Math.max(S.rank,Math.min(10,Math.floor(S.r)));S.cur=null;newQ();renderProg()});
+$('pGoal').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){S.goal=+b.dataset.g;save();renderProg();renderSide()}});
+let armed=0;
+$('pReset').addEventListener('click',()=>{const b=$('pReset');if(Date.now()-armed>4000){armed=Date.now();b.textContent='Tap again to erase everything';setTimeout(()=>{b.textContent='Reset all progress'},4000);return}
+ armed=0;const snd=S.sound;S=fresh();S.sound=snd;b.textContent='Reset all progress';newQ();renderProg()});
+addEventListener('keydown',e=>{if(!$('modal').hidden){if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();$('mOk').click()}return}
+ if($('vPlay').hidden||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key.toLowerCase(),i='1234'.indexOf(k)>=0?'1234'.indexOf(k):'abcd'.indexOf(k);
+ if(i>=0&&S.cur&&!S.cur.done&&S.cur.gone!==S.cur.opts[i])answer(i);else if(e.key==='Enter'&&S.cur&&S.cur.done){e.preventDefault();newQ()}});
+
+function start(data){
+ let s=data&&data.S;if(!s){try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ S=Object.assign(fresh(),s||{});
+ $('snd').textContent=S.sound?'Sound on':'Sound off';$('snd').setAttribute('aria-pressed',String(S.sound));
+ route();if(!S.cur)newQ();else renderAll();
+}
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({S}));
+window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+}
+</script>
+</body>
+</html>
